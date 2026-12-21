@@ -1,460 +1,219 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Java Chatbot Assistant</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-    }
-    
-    .header {
-      text-align: center;
-      margin-bottom: 30px;
-      animation: fadeInDown 0.6s ease;
-    }
-    
-    .header h1 {
-      color: #fff;
-      font-size: 2.5rem;
-      font-weight: 700;
-      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-      margin-bottom: 8px;
-    }
-    
-    .header p {
-      color: rgba(255,255,255,0.9);
-      font-size: 1rem;
-    }
-    
-    #chat-container {
-      max-width: 800px;
-      width: 100%;
-      background: #fff;
-      border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      animation: fadeInUp 0.6s ease;
-    }
-    
-    #chat-box {
-      height: 500px;
-      overflow-y: auto;
-      padding: 20px;
-      background: #f8f9fa;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    
-    #chat-box::-webkit-scrollbar {
-      width: 8px;
-    }
-    
-    #chat-box::-webkit-scrollbar-track {
-      background: #e9ecef;
-    }
-    
-    #chat-box::-webkit-scrollbar-thumb {
-      background: #667eea;
-      border-radius: 4px;
-    }
-    
-    .message {
-      display: flex;
-      animation: messageSlide 0.3s ease;
-    }
-    
-    .message.user {
-      justify-content: flex-end;
-    }
-    
-    .message.bot {
-      justify-content: flex-start;
-    }
-    
-    .message-content {
-      max-width: 75%;
-      padding: 12px 16px;
-      border-radius: 18px;
-      line-height: 1.5;
-      word-wrap: break-word;
-      white-space: pre-wrap;
-      font-size: 0.95rem;
-    }
-    
-    .message.user .message-content {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-    }
-    
-    .message.bot .message-content {
-      background: #fff;
-      color: #333;
-      border: 1px solid #e9ecef;
-      border-bottom-left-radius: 4px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    }
-    
-    .message.bot .message-content.error {
-      background: #fff5f5;
-      border-color: #feb2b2;
-      color: #c53030;
-    }
-    
-    .message.bot .message-content.success {
-      background: #f0fff4;
-      border-color: #9ae6b4;
-      color: #276749;
-    }
-    
-    .input-area {
-      padding: 20px;
-      background: #fff;
-      border-top: 1px solid #e9ecef;
-    }
-    
-    .input-wrapper {
-      display: flex;
-      gap: 12px;
-      align-items: flex-end;
-    }
-    
-    textarea {
-      flex: 1;
-      min-height: 50px;
-      max-height: 120px;
-      padding: 12px 16px;
-      border: 2px solid #e9ecef;
-      border-radius: 12px;
-      font-family: 'Consolas', 'Monaco', monospace;
-      font-size: 0.9rem;
-      resize: none;
-      transition: all 0.3s ease;
-      outline: none;
-    }
-    
-    textarea:focus {
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-    
-    button {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 12px 28px;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-    }
-    
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
-    }
-    
-    button:active {
-      transform: translateY(0);
-    }
-    
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
-    
-    .typing-indicator {
-      display: none;
-      padding: 12px 16px;
-      background: #fff;
-      border-radius: 18px;
-      border: 1px solid #e9ecef;
-      max-width: 75px;
-    }
-    
-    .typing-indicator span {
-      height: 8px;
-      width: 8px;
-      background: #667eea;
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: 4px;
-      animation: typing 1.4s infinite;
-    }
-    
-    .typing-indicator span:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-    
-    .typing-indicator span:nth-child(3) {
-      animation-delay: 0.4s;
-    }
-    
-    @keyframes typing {
-      0%, 60%, 100% {
-        transform: translateY(0);
-        opacity: 0.4;
-      }
-      30% {
-        transform: translateY(-10px);
-        opacity: 1;
-      }
-    }
-    
-    @keyframes fadeInDown {
-      from {
-        opacity: 0;
-        transform: translateY(-20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    
-    @keyframes messageSlide {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    
-    .error-badge {
-      display: inline-block;
-      padding: 4px 8px;
-      background: #feb2b2;
-      color: #c53030;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    
-    .success-badge {
-      display: inline-block;
-      padding: 4px 8px;
-      background: #9ae6b4;
-      color: #276749;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    
-    @media (max-width: 768px) {
-      .header h1 {
-        font-size: 2rem;
-      }
-      
-      #chat-box {
-        height: 400px;
-      }
-      
-      .message-content {
-        max-width: 85%;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Chatbot Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0b24;--panel:rgba(28,24,66,.72);--bot:rgba(255,255,255,.07);--text:#f1efff;--muted:#a9a4d0;--line:rgba(255,255,255,.12);--a:#ff8a3d;--b:#ff4d8d;--c:#6c5cff;--ok:#4ade9b;--bad:#ff6b7a;color-scheme:dark}
+:root.light{--bg:#eceaff;--panel:rgba(255,255,255,.78);--bot:#fff;--text:#1c1840;--muted:#5d5888;--line:rgba(28,24,64,.12);--ok:#0c8f55;--bad:#c92a43;color-scheme:light}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Sora,system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px;overflow:hidden;transition:background .5s,color .5s}
+canvas,.orb{position:fixed;pointer-events:none;z-index:-1}
+canvas{inset:0}
+.orb{width:45vmax;height:45vmax;border-radius:50%;filter:blur(90px);opacity:.35;background:var(--c);top:-15vmax;left:-10vmax;animation:drift 14s ease-in-out infinite alternate}
+.orb+.orb{background:var(--b);inset:auto -12vmax -18vmax auto;animation-delay:-7s}
+header{width:100%;max-width:860px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;animation:drop .7s cubic-bezier(.2,1.4,.4,1)}
+h1{font-size:clamp(1.3rem,4vw,2rem);background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 8s linear infinite}
+header p{color:var(--muted);font-size:.85rem}
+.tools{display:flex;gap:8px}
+.ghost{background:var(--bot);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font:inherit;font-size:.8rem;cursor:pointer;transition:.25s}
+.ghost:hover{border-color:var(--a);transform:translateY(-2px)}
+/* rotating gradient border */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+main{flex:1;min-height:0;width:100%;max-width:860px;padding:2px;border-radius:26px;background:conic-gradient(from var(--ang),var(--line),var(--a),var(--b),var(--c),var(--line) 60%);animation:spin 7s linear infinite,rise .8s cubic-bezier(.2,1,.3,1)}
+.inner{height:100%;display:flex;flex-direction:column;border-radius:24px;background:var(--bg)}
+.glass{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border-radius:24px;backdrop-filter:blur(18px)}
+#chat-box{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--c) transparent}
+.message{display:flex;gap:10px;align-items:flex-end;animation:pop .45s cubic-bezier(.2,1.5,.4,1) both;transform-origin:left bottom}
+.message.user{flex-direction:row-reverse;transform-origin:right bottom}
+.avatar{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b));font-size:.95rem}
+.bubble{max-width:78%;padding:12px 16px;border-radius:18px 18px 18px 4px;background:var(--bot);border:1px solid var(--line);line-height:1.6;font-size:.93rem;white-space:pre-wrap;overflow-wrap:anywhere;position:relative;transition:box-shadow .3s}
+.bubble:hover{box-shadow:0 8px 28px rgba(108,92,255,.28)}
+.user .bubble{background:linear-gradient(135deg,var(--c),var(--b));color:#fff;border:0;border-radius:18px 18px 4px 18px}
+.bubble.success{border-color:var(--ok);box-shadow:0 0 18px rgba(74,222,155,.2)}
+.bubble.error{border-color:var(--bad);animation:shake .45s .3s}
+.copy{display:block;margin:8px 0 0 auto;background:none;border:0;color:var(--muted);font:inherit;font-size:.72rem;cursor:pointer;opacity:.6}
+.copy:hover,.copy:focus-visible{opacity:1;color:var(--a)}
+.dots{display:flex;gap:5px;padding:8px 2px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--a);animation:bounce 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s;background:var(--b)}
+.dots i:nth-child(3){animation-delay:.3s;background:var(--c)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 10px}
+#chips button{white-space:nowrap;border-radius:99px}
+.input-area{display:flex;gap:10px;align-items:flex-end;padding:14px 18px 18px;border-top:1px solid var(--line)}
+textarea{flex:1;min-width:0;max-height:150px;resize:none;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bot);color:var(--text);font:.88rem 'JetBrains Mono',Consolas,monospace;outline:0;transition:border-color .3s,box-shadow .3s}
+textarea:focus{border-color:var(--c);box-shadow:0 0 0 4px rgba(108,92,255,.25)}
+#sendBtn{position:relative;overflow:hidden;border:0;border-radius:14px;padding:13px 24px;font:600 .9rem Sora,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(120deg,var(--a),var(--b),var(--c));background-size:200%;transition:transform .25s,box-shadow .25s,background-position .5s}
+#sendBtn:hover{background-position:100%;transform:translateY(-3px);box-shadow:0 10px 26px rgba(255,77,141,.45)}
+#sendBtn:active{transform:scale(.94)}
+#sendBtn:disabled{opacity:.5;cursor:wait}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);width:20px;height:20px;margin:-10px;animation:ripple .6s ease-out forwards;pointer-events:none}
+@keyframes drift{to{transform:translate(18vw,14vh) scale(1.25)}}
+@keyframes flow{to{background-position:300%}}
+@keyframes spin{to{--ang:360deg}}
+@keyframes drop{from{opacity:0;transform:translateY(-30px)}}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.95)}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.85)}}
+@keyframes bounce{30%{transform:translateY(-8px)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes ripple{to{transform:scale(10);opacity:0}}
+@media(max-width:600px){body{padding:8px}header p,.avatar{display:none}.bubble{max-width:90%}#chat-box{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
-
 <body>
-  <div class="header">
-    <h1>Java Chatbot Assistant</h1>
-    <p>Ask questions or paste your Java code for analysis</p>
+<canvas id="stars"></canvas><div class="orb"></div><div class="orb"></div>
+<header>
+  <div><h1>Java Chatbot Assistant</h1><p>Ask questions or paste your Java code for analysis</p></div>
+  <div class="tools"><button class="ghost" id="theme">Theme</button><button class="ghost" id="clear">Clear chat</button></div>
+</header>
+<main><div class="inner"><div class="glass">
+  <div id="chat-box" aria-live="polite"></div>
+  <div id="chips">
+    <button class="ghost">What is JVM?</button>
+    <button class="ghost">Explain OOP concepts</button>
+    <button class="ghost">ArrayList vs LinkedList</button>
+    <button class="ghost">What is a NullPointerException?</button>
   </div>
-
-  <div id="chat-container">
-    <div id="chat-box">
-      <!-- Messages will appear here -->
-    </div>
-    
-    <div class="typing-indicator" id="typing">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-
-    <div class="input-area">
-      <div class="input-wrapper">
-        <textarea id="input" placeholder="Type your question or paste Java code..." rows="2"></textarea>
-        <button id="sendBtn" onclick="sendMessage()">Send</button>
-      </div>
-    </div>
+  <div class="input-area">
+    <textarea id="input" rows="1" aria-label="Question or Java code" placeholder="Type your question or paste Java code..."></textarea>
+    <button id="sendBtn">Send</button>
   </div>
+</div></div></main>
 
-  <script>
-    const chatBox = document.getElementById("chat-box");
-    const input = document.getElementById("input");
-    const sendBtn = document.getElementById("sendBtn");
-    const typingIndicator = document.getElementById("typing");
+<script>
+const $ = id => document.getElementById(id);
+const chatBox = $("chat-box"), input = $("input"), sendBtn = $("sendBtn");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let busy = false;
 
-    // Auto-resize textarea
-    input.addEventListener('input', function() {
-      this.style.height = 'auto';
-      this.style.height = (this.scrollHeight) + 'px';
+const down = () => chatBox.scrollTop = chatBox.scrollHeight;
+const resize = () => { input.style.height = "auto"; input.style.height = input.scrollHeight + 2 + "px"; };
+
+function bubble(sender, type = "") {
+  const row = document.createElement("div"), av = document.createElement("div"), box = document.createElement("div");
+  row.className = "message " + sender;
+  av.className = "avatar"; av.textContent = sender === "user" ? "🧑" : "☕";
+  box.className = "bubble " + type;
+  row.append(av, box); chatBox.append(row); down();
+  return box;
+}
+
+function addMessage(text, sender, type = "") {
+  const box = bubble(sender, type), span = document.createElement("span");
+  box.append(span);
+  if (sender === "user") { span.textContent = text; down(); return; }
+  const copy = document.createElement("button");
+  copy.className = "copy"; copy.textContent = "Copy";
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = "Copied"; }
+    catch { copy.textContent = "Copy failed"; }
+    setTimeout(() => copy.textContent = "Copy", 1500);
+  };
+  box.append(copy);
+  if (calm) { span.textContent = text; down(); return; }
+  // typewriter effect, about 1 second at most
+  let i = 0; const step = Math.max(2, Math.ceil(text.length / 60));
+  (function type_() {
+    span.textContent = text.slice(0, i += step); down();
+    if (i < text.length && box.isConnected) setTimeout(type_, 16);
+  })();
+}
+
+function handleCodeAnalysis(data) {
+  const compile = (data.compile_output || "").trim(), run = (data.runtime_output || "").trim();
+  if (data.success) {
+    addMessage("✅ Code compiled and ran successfully!" + (run ? "\n\n📤 Output:\n" + run : ""), "bot", "success");
+    return;
+  }
+  const short = s => s.length > 300 ? s.slice(0, 300) + "..." : s;
+  let msg = run && !compile.includes("error:") ? "⚠️ RUNTIME ERROR" : "❌ COMPILE ERROR";
+  if (compile) msg += "\n\n📋 Compiler Output:\n" + short(compile);
+  if (run) msg += "\n\n🔴 Runtime Output:\n" + short(run);
+  if (data.suggestions?.length) msg += "\n\n💡 Suggestions:\n\n" + data.suggestions.map((s, i) =>
+    `${i + 1}. ${s.title}\n   ${s.explanation}` + (s.fix_example ? `\n   ✓ Fix: ${s.fix_example}` : "")).join("\n\n");
+  addMessage(msg, "bot", "error");
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  busy = input.disabled = sendBtn.disabled = true;
+  addMessage(text, "user");
+  input.value = ""; resize();
+  const typing = bubble("bot");
+  typing.innerHTML = '<div class="dots"><i></i><i></i><i></i></div>';
+  try {
+    const response = await fetch("/api/query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
     });
+    if (!response.ok) throw new Error(response.status);
+    const data = await response.json();
+    typing.parentElement.remove();
+    if (data.status === "qa") addMessage(data.answer, "bot");
+    else if (data.status === "code_analysis") handleCodeAnalysis(data);
+    else addMessage("Sorry, I couldn't find an answer. Try rephrasing or ask something else!", "bot");
+  } catch {
+    typing.parentElement.remove();
+    addMessage("❌ Error connecting to server. Please try again.", "bot", "error");
+  }
+  busy = input.disabled = sendBtn.disabled = false;
+  input.focus();
+}
 
-    // Send on Enter (Shift+Enter for new line)
-    input.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
-    });
+input.addEventListener("input", resize);
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+});
+sendBtn.addEventListener("click", e => {
+  const r = document.createElement("span"), b = sendBtn.getBoundingClientRect();
+  r.className = "ripple";
+  r.style.left = e.clientX - b.left + "px"; r.style.top = e.clientY - b.top + "px";
+  sendBtn.append(r); setTimeout(() => r.remove(), 600);
+  sendMessage();
+});
+$("chips").addEventListener("click", e => {
+  if (e.target.tagName === "BUTTON" && !busy) { input.value = e.target.textContent; sendMessage(); }
+});
+$("theme").onclick = () => document.documentElement.classList.toggle("light");
+const welcome = () => addMessage("Hello! 👋 I'm your Java assistant. Ask me any Java question or paste your code for analysis.", "bot");
+$("clear").onclick = () => { if (!busy) { chatBox.textContent = ""; welcome(); } };
+welcome();
 
-    async function sendMessage() {
-      const text = input.value.trim();
-      if (!text) return;
-
-      // Disable input while processing
-      input.disabled = true;
-      sendBtn.disabled = true;
-
-      // Show user message
-      addMessage(text, 'user');
-
-      // Clear textarea
-      input.value = "";
-      input.style.height = 'auto';
-
-      // Show typing indicator
-      typingIndicator.style.display = 'block';
-      chatBox.scrollTop = chatBox.scrollHeight;
-
-      try {
-        // Send to backend
-        const response = await fetch("/api/query", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
-        });
-
-        const data = await response.json();
-        console.log(data);
-
-        // Hide typing indicator
-        typingIndicator.style.display = 'none';
-
-        // Process response
-        if (data.status === "qa") {
-          addMessage(data.answer, 'bot');
-        } else if (data.status === "code_analysis") {
-          handleCodeAnalysis(data);
-        } else {
-          addMessage("Sorry, I couldn't find an answer. Try rephrasing or ask something else!", 'bot');
-        }
-      } catch (error) {
-        typingIndicator.style.display = 'none';
-        addMessage("❌ Error connecting to server. Please try again.", 'bot', 'error');
-      }
-
-      // Re-enable input
-      input.disabled = false;
-      sendBtn.disabled = false;
-      input.focus();
-    }
-
-    function addMessage(text, sender, type = '') {
-      const messageDiv = document.createElement("div");
-      messageDiv.className = `message ${sender}`;
-
-      const contentDiv = document.createElement("div");
-      contentDiv.className = `message-content ${type}`;
-      contentDiv.textContent = text;
-
-      messageDiv.appendChild(contentDiv);
-      chatBox.appendChild(messageDiv);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function handleCodeAnalysis(data) {
-      if (data.success) {
-        let msg = "✅ Code compiled and ran successfully!";
-        if (data.runtime_output && data.runtime_output.trim()) {
-          msg += "\n\n📤 Output:\n" + data.runtime_output;
-        }
-        addMessage(msg, 'bot', 'success');
-      } else {
-        // Determine error type
-        let errorType = "Compilation Error";
-        let badge = "❌ COMPILE ERROR";
-        
-        if (data.runtime_output && data.runtime_output.trim() && 
-            !data.compile_output.includes("error:")) {
-          errorType = "Runtime Error";
-          badge = "⚠️ RUNTIME ERROR";
-        }
-
-        let msg = badge + "\n\n";
-
-        if (data.compile_output && data.compile_output.trim()) {
-          msg += "📋 Compiler Output:\n" + data.compile_output.substring(0, 300);
-          if (data.compile_output.length > 300) msg += "...";
-          msg += "\n\n";
-        }
-
-        if (data.runtime_output && data.runtime_output.trim()) {
-          msg += "🔴 Runtime Output:\n" + data.runtime_output.substring(0, 300);
-          if (data.runtime_output.length > 300) msg += "...";
-          msg += "\n\n";
-        }
-
-        if (data.suggestions && data.suggestions.length > 0) {
-          msg += "💡 Suggestions:\n\n";
-          data.suggestions.forEach((s, i) => {
-            msg += `${i + 1}. ${s.title}\n`;
-            msg += `   ${s.explanation}\n`;
-            if (s.fix_example) {
-              msg += `   ✓ Fix: ${s.fix_example}\n`;
-            }
-            msg += "\n";
-          });
-        }
-
-        addMessage(msg, 'bot', 'error');
-      }
-    }
-
-    // Add welcome message on load
-    window.addEventListener('load', () => {
-      addMessage("Hello! 👋 I'm your Java assistant. Ask me any Java question or paste your code for analysis.", 'bot');
-    });
-  </script>
+// particle network that reacts to the mouse
+const cv = $("stars"), ctx = cv.getContext("2d"), mouse = { x: -999, y: -999 };
+let dots = [];
+function setup() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  dots = Array.from({ length: Math.min(80, innerWidth / 18 | 0) }, () => ({
+    x: Math.random() * cv.width, y: Math.random() * cv.height,
+    vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5
+  }));
+}
+function link(a, b, max) {
+  const d = Math.hypot(a.x - b.x, a.y - b.y);
+  if (d < max) { ctx.globalAlpha = (1 - d / max) * .5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+}
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = ctx.fillStyle = "#8f80ff";
+  dots.forEach((p, i) => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > cv.width) p.vx *= -1;
+    if (p.y < 0 || p.y > cv.height) p.vy *= -1;
+    ctx.globalAlpha = .8; ctx.fillRect(p.x, p.y, 2, 2);
+    for (let j = i + 1; j < dots.length; j++) link(p, dots[j], 110);
+    link(p, mouse, 180);
+  });
+  if (!calm) requestAnimationFrame(draw);
+}
+addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+addEventListener("resize", setup);
+setup(); draw();
+</script>
 </body>
 </html>
